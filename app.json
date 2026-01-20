@@ -30,7 +30,13 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationForegroundPermission": "Allow Forage to access your location."     
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
