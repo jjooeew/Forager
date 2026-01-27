@@ -111,6 +111,24 @@ export default function App() {
     setModalVisible(false);
   };
 
+  // Re-center map
+
+  const recenter = () => {
+    if (location && mapRef.current) {
+      mapRef.current.animateToRegion(
+        {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        },
+        1000,
+      );
+    } else {
+      Alert.alert("Waiting for GPS signal...");
+    }
+  };
+
   return (
     <View style={styles.container}>
       <MapView
@@ -139,6 +157,10 @@ export default function App() {
           </Marker>
         ))}
       </MapView>
+
+      <TouchableOpacity style={styles.recenterButton} onPress={recenter}>
+        <Text style={styles.buttonText}>🎯 Recenter</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity style={styles.button} onPress={openAddModal}>
         <Text style={styles.buttonText}>+ Add Spot</Text>
@@ -280,5 +302,18 @@ const styles = StyleSheet.create({
   },
   selectedTextStyle: {
     fontSize: 16,
+  },
+  recenterButton: {
+    position: "absolute",
+    top: 20,
+    right: 20,
+    backgroundColor: "#228B22",
+    padding: 12,
+    borderRadius: 30,
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
   },
 });
