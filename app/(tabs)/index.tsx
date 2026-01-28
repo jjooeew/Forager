@@ -21,6 +21,7 @@ interface ForageSpot {
   latitude: number;
   longitude: number;
   category: Category;
+  date: string;
 }
 
 const categoryData: { label: Category; value: Category }[] = [
@@ -103,6 +104,7 @@ export default function App() {
       latitude: location!.coords.latitude,
       longitude: location!.coords.longitude,
       category: category,
+      date: Date.now().toString(),
     };
 
     setSpots([...spots, newSpot]);

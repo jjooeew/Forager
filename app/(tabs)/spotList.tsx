@@ -21,6 +21,15 @@ export default function TabTwoScreen() {
     router.push("/");
   };
 
+  const formatDate = (dateString: string) => {
+    const date = new Date(parseInt(dateString));
+    return date.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -38,6 +47,7 @@ export default function TabTwoScreen() {
               <View style={styles.info}>
                 <Text>{item.name}</Text>
                 <Text>{item.category}</Text>
+                <Text>{formatDate(item.date)}</Text>
                 <Text style={styles.coords}>
                   {item.latitude.toFixed(4)}, {item.longitude.toFixed(4)}
                 </Text>

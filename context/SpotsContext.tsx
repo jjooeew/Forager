@@ -2,14 +2,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 
-export type Category = 'Fruit' | 'Herb' | 'Other';
+export type Category = "Fruit" | "Herb" | "Other";
 
 export interface ForageSpot {
   id: string;
   name: string;
   latitude: number;
   longitude: number;
-  category: Category
+  category: Category;
+  date: string;
 }
 
 interface SpotsContextType {
@@ -17,11 +18,13 @@ interface SpotsContextType {
   setSpots: React.Dispatch<React.SetStateAction<ForageSpot[]>>;
   deleteSpot: (id: string) => void;
   jumpToSpot: { lat: number; lng: number } | null;
-  setJumpToSpot: React.Dispatch<React.SetStateAction<{ lat: number; lng: number } | null>>;
+  setJumpToSpot: React.Dispatch<
+    React.SetStateAction<{ lat: number; lng: number } | null>
+  >;
 }
 
 export const SpotsContext = createContext<SpotsContextType | undefined>(
-  undefined
+  undefined,
 );
 
 export const SpotsProvider = ({ children }: { children: React.ReactNode }) => {
@@ -67,9 +70,6 @@ export const SpotsProvider = ({ children }: { children: React.ReactNode }) => {
       },
     ]);
   };
-
-  // Jump to spot
-  //MAYBE
 
   return (
     <SpotsContext.Provider
