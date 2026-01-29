@@ -11,6 +11,7 @@ export interface ForageSpot {
   longitude: number;
   category: Category;
   date: string;
+  image?: string;
 }
 
 interface SpotsContextType {

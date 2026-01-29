@@ -1,10 +1,12 @@
 import { Category, useSpots } from "@/context/SpotsContext";
+import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Button,
+  Image,
   Modal,
   StyleSheet,
   Text,
@@ -22,6 +24,7 @@ interface ForageSpot {
   longitude: number;
   category: Category;
   date: string;
+  image?: string;
 }
 
 const categoryData: { label: Category; value: Category }[] = [
@@ -40,6 +43,7 @@ export default function App() {
   const [modalVisible, setModalVisible] = useState(false);
   const [newSpotName, setNewSpotName] = useState("");
   const [category, setCategory] = useState<Category>("Other");
+  const [image, setImage] = useState<string | null>(null);
 
   const mapRef = React.useRef<MapView>(null);
 
@@ -105,16 +109,17 @@ export default function App() {
       longitude: location!.coords.longitude,
       category: category,
       date: Date.now().toString(),
+      image: image || undefined,
     };
 
     setSpots([...spots, newSpot]);
+    setImage(null);
     setNewSpotName("");
     setCategory("Other");
     setModalVisible(false);
   };
 
   // Re-center map
-
   const recenter = () => {
     if (location && mapRef.current) {
       mapRef.current.animateToRegion(
@@ -128,6 +133,26 @@ export default function App() {
       );
     } else {
       Alert.alert("Waiting for GPS signal...");
+    }
+  };
+
+  // Add image
+  const takePhoto = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (permissionResult.granted === false) {
+      Alert.alert("Permission Required", "Need camera access to take photo");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.5,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
     }
   };
 
@@ -179,7 +204,7 @@ export default function App() {
             <Text style={styles.modalTitle}>What did you find?</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Wild Blackberries"
+              placeholder="e.g. Fejoa Tree"
               value={newSpotName}
               onChangeText={setNewSpotName}
               autoFocus={true}
@@ -200,6 +225,16 @@ export default function App() {
             />
 
             <View style={styles.modalButtons}>
+              <TouchableOpacity style={styles.photoButton} onPress={takePhoto}>
+                <Text style={styles.photoButtonText}>
+                  {image ? "📸 Photo Attached!" : "📷 Take a Photo"}
+                </Text>
+              </TouchableOpacity>
+
+              {image && (
+                <Image source={{ uri: image }} style={styles.previewImage} />
+              )}
+
               <Button
                 title="Cancel"
                 color="red"
@@ -271,7 +306,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalButtons: {
-    flexDirection: "row",
+    flexDirection: "column",
     justifyContent: "space-between",
     width: "100%",
   },
@@ -317,5 +352,25 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
+  },
+
+  photoButton: {
+    backgroundColor: "#eee",
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 15,
+    width: "100%",
+    alignItems: "center",
+  },
+  photoButtonText: {
+    color: "#333",
+    fontWeight: "bold",
+  },
+  previewImage: {
+    alignSelf: "center",
+    width: 250,
+    height: 200,
+    borderRadius: 8,
+    marginBottom: 15,
   },
 });
